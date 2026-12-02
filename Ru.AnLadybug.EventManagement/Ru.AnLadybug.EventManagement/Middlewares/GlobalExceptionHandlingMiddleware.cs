@@ -6,11 +6,13 @@ namespace Ru.AnLadybug.EventManagement.Middlewares;
 public class GlobalExceptionHandlingMiddleware(
     RequestDelegate next, 
     ILogger<GlobalExceptionHandlingMiddleware> logger,
-    IWebHostEnvironment webHostEnv)
+    IWebHostEnvironment webHostEnv,
+    IProblemDetailsService problemDetailsService)
 {
     private readonly RequestDelegate _next = next;
     private readonly ILogger<GlobalExceptionHandlingMiddleware> _logger = logger;
     private readonly IWebHostEnvironment _webHostEnv = webHostEnv;
+    private readonly IProblemDetailsService _problemDetailsService = problemDetailsService;
 
     public async Task InvokeAsync(HttpContext httpContext)
     {
@@ -33,26 +35,31 @@ public class GlobalExceptionHandlingMiddleware(
                 return;
             }
 
-            await WriteResponse(httpContext, ex, _webHostEnv);
+            await WriteResponse(httpContext, ex);
         }
     }
 
-    private static async Task WriteResponse(HttpContext httpContext, Exception ex, IWebHostEnvironment webHostEnv)
+    private async Task WriteResponse(HttpContext httpContext, Exception ex)
     {
         var statusCode = GetStatusCode(ex);
         httpContext.Response.StatusCode = statusCode;
-        httpContext.Response.ContentType = "application/problem+json";
 
-        var problemDetails = new ProblemDetails
+        ProblemDetails problemDetails = new()
         {
-            Type = "about:blank",
             Title = GetTitleForStatus(ex),
             Status = statusCode,
-            Detail = GetDetailForStatus(webHostEnv, statusCode, ex.Message),
+            Detail = GetDetailForStatus(statusCode, ex.Message),
             Instance = httpContext.Request.Path
         };
 
-        await httpContext.Response.WriteAsJsonAsync(problemDetails, httpContext.RequestAborted);
+        ProblemDetailsContext problemDetailsContext = new()
+        {
+            HttpContext = httpContext,
+            Exception = ex,
+            ProblemDetails = problemDetails
+        };
+
+        await _problemDetailsService.WriteAsync(problemDetailsContext);
     }
 
     private static int GetStatusCode(Exception ex) =>
@@ -73,8 +80,8 @@ public class GlobalExceptionHandlingMiddleware(
             _ => "Непредвиденная ошибка сервера"
         };
 
-    private static string GetDetailForStatus(IWebHostEnvironment webHostEnv, int statusCode, string message) => 
-        !webHostEnv.IsDevelopment() && statusCode == StatusCodes.Status500InternalServerError 
+    private string GetDetailForStatus(int statusCode, string message) => 
+        !_webHostEnv.IsDevelopment() && statusCode == StatusCodes.Status500InternalServerError 
             ? "Непредвиденная ошибка сервера. Попробуйте повторить запрос позже."
             : message;
     
