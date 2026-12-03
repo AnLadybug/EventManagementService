@@ -3,26 +3,27 @@ using Ru.AnLadybug.EventManagement.Models;
 using Ru.AnLadybug.EventManagement.Models.Create;
 using Ru.AnLadybug.EventManagement.Models.Search;
 using Ru.AnLadybug.EventManagement.Models.Update;
+using System.Collections.Concurrent;
 
 namespace Ru.AnLadybug.EventManagement.Services;
 
 public class EventService : IEventService
 {
-    private List<Event> _events = [];
+    private readonly ConcurrentDictionary<Guid, Event> _events = [];
 
     public PaginatedResult<Event> GetAll(EventSearchParams filter)
     {
-        IEnumerable<Event> query = Query(_events, filter);
-        var totalCount = Query(_events, filter).Count();
+        var valueEvents = _events.Select(kvp => kvp.Value);
+        List<Event> filtered = [.. Query(valueEvents, filter)];
   
-        query = query
+        var page = filtered
                 .Skip((filter.Page - 1) * filter.PageSize)
                 .Take(filter.PageSize);
 
         var result = new PaginatedResult<Event>
         {
-            TotalCount = totalCount,
-            Items = [.. query],
+            TotalCount = filtered.Count,
+            Items = [.. page],
             PageNumber = filter.Page,
             PageSize = filter.PageSize
         };
@@ -43,7 +44,8 @@ public class EventService : IEventService
 
     public Event? Get(Guid id)
     {
-        return _events.Find(ev => ev.Id == id);
+        _events.TryGetValue(id, out var findEvent);
+        return findEvent;
     }
 
     public Event Create(CreateEvent createEvent)
@@ -53,7 +55,7 @@ public class EventService : IEventService
             createEvent.StartAt,
             createEvent.EndAt,
             createEvent.Description);
-        _events.Add(ev);
+        _events.TryAdd(ev.Id, ev);
         return ev;            
     }
 
@@ -72,8 +74,6 @@ public class EventService : IEventService
 
     public bool Delete(Guid id)
     {
-        var inputCount = _events.Count;
-        _events = [.. _events.Where(ev => ev.Id != id)];
-        return _events.Count < inputCount;
+        return _events.TryRemove(id, out _);
     }
 }
