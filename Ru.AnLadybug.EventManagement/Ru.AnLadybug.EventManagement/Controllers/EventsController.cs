@@ -11,7 +11,6 @@ namespace Ru.AnLadybug.EventManagement.Controllers
     /// </summary>
     [Route("api/[controller]")]
     [ApiController]
-    [Produces("application/json")]
     public class EventsController(IEventService _eventService) : ControllerBase
     {
         /// <summary>
