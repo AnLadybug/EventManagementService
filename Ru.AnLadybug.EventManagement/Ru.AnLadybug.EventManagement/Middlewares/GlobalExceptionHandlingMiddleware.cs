@@ -20,6 +20,19 @@ public class GlobalExceptionHandlingMiddleware(
         {
             await _next(httpContext);
         }
+        catch (OperationCanceledException) when (httpContext.RequestAborted.IsCancellationRequested)
+        {
+           if (_logger.IsEnabled(LogLevel.Debug))
+           {
+                _logger.LogDebug(
+                "Запрос отменен клиентом: Method={Method}, Path={Path}",
+                httpContext.Request.Method,
+                httpContext.Request.Path);
+           }
+
+            if (!httpContext.Response.HasStarted)
+                httpContext.Response.StatusCode = StatusCodes.Status499ClientClosedRequest;
+        }
         catch (Exception ex)
         {
             _logger.LogError(
