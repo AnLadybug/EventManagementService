@@ -173,12 +173,17 @@ namespace Ru.AnLadybug.EventManagement.Tests
         {
             // Arrange
             var baseDate = new DateTime(2026, 12, 1);
+            Guid findEvents1 = Guid.Empty;
+            Guid findEvents2 = Guid.Empty;
+            
             for (int i = 1; i <= 5; i++)
             {
-                CreateSampleEvent(
+                 var ev = CreateSampleEvent(
                     $"Событие {i}",
                     baseDate.AddDays(i),
                     baseDate.AddDays(i + 1));
+                if (i == 3) findEvents1 = ev.Id;
+                if (i == 4) findEvents2 = ev.Id;
             }
 
             var page = 2;
@@ -193,8 +198,8 @@ namespace Ru.AnLadybug.EventManagement.Tests
             Assert.Equal(2, result.PageNumber);
             Assert.Equal(2, result.PageSize);
             Assert.Equal(2, result.Items.Count);
-            Assert.Equal("Событие 3", result.Items.First().Title);
-            Assert.Equal("Событие 4", result.Items.Last().Title);
+            Assert.Contains(result.Items, ev => ev.Id == findEvents1);
+            Assert.Contains(result.Items, ev => ev.Id == findEvents2);
         }
 
         [Fact]

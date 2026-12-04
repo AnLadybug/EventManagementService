@@ -13,8 +13,10 @@ public class EventService : IEventService
 
     public PaginatedResult<Event> GetAll(EventSearchParams filter)
     {
-        var valueEvents = _events.Select(kvp => kvp.Value);
-        List<Event> filtered = [.. Query(valueEvents, filter)];
+        var valueEvents = _events.Values;
+        List<Event> filtered = [.. Query(valueEvents, filter)
+            .OrderBy(e => e.StartAt)
+            .ThenBy(e => e.Id)];
   
         var page = filtered
                 .Skip((filter.Page - 1) * filter.PageSize)
