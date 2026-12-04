@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 
-namespace Ru.AnLadybug.EventManagement.Controllers;
+namespace Ru.AnLadybug.EventManagement.Controllers.Base;
 
 [Route("api/[controller]")]
 [ApiController]

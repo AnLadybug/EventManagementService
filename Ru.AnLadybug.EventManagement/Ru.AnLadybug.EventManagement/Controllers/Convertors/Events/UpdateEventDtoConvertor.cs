@@ -1,7 +1,7 @@
-﻿using Ru.AnLadybug.EventManagement.ModeslDto;
-using Ru.AnLadybug.EventManagement.Models.Update;
+﻿using Ru.AnLadybug.EventManagement.Models.Update;
+using Ru.AnLadybug.EventManagement.ModelsDto.Events;
 
-namespace Ru.AnLadybug.EventManagement.Controllers.Convertors;
+namespace Ru.AnLadybug.EventManagement.Controllers.Convertors.Events;
 
 public static class UpdateEventDtoConvertor
 {

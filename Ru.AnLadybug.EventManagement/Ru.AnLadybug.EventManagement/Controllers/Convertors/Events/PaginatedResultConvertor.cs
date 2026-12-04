@@ -1,7 +1,8 @@
 ﻿using Ru.AnLadybug.EventManagement.Models;
-using Ru.AnLadybug.EventManagement.ModeslDto;
+using Ru.AnLadybug.EventManagement.ModelsDto.Common;
+using Ru.AnLadybug.EventManagement.ModelsDto.Events;
 
-namespace Ru.AnLadybug.EventManagement.Controllers.Convertors;
+namespace Ru.AnLadybug.EventManagement.Controllers.Convertors.Events;
 
 public static class PaginatedResultConvertor
 {

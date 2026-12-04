@@ -1,4 +1,4 @@
-﻿namespace Ru.AnLadybug.EventManagement.ModeslDto;
+﻿namespace Ru.AnLadybug.EventManagement.ModelsDto.Common;
 
 /// <summary>
 /// Постраничный результат выборки данных.

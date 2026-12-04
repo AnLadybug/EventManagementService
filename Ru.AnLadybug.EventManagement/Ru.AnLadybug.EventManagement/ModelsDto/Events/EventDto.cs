@@ -1,4 +1,4 @@
-﻿namespace Ru.AnLadybug.EventManagement.ModeslDto;
+﻿namespace Ru.AnLadybug.EventManagement.ModelsDto.Events;
 
 /// <summary>
 /// Информация о существующем событии (используется для ответов API).

@@ -1,8 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Ru.AnLadybug.EventManagement.Controllers.Convertors;
+using Ru.AnLadybug.EventManagement.Controllers.Base;
+using Ru.AnLadybug.EventManagement.Controllers.Convertors.Events;
 using Ru.AnLadybug.EventManagement.Interfaces;
-using Ru.AnLadybug.EventManagement.Models.Search;
-using Ru.AnLadybug.EventManagement.ModeslDto;
+using Ru.AnLadybug.EventManagement.ModelsDto.Events;
+using Ru.AnLadybug.EventManagement.ModelsDto.Common;
 
 namespace Ru.AnLadybug.EventManagement.Controllers
 {
@@ -14,23 +15,15 @@ namespace Ru.AnLadybug.EventManagement.Controllers
         /// <summary>
         /// Получить постраничный список событий с возможностью фильтрации.
         /// </summary>
-        /// <param name="title">Название события (поиск по частичному совпадению).</param>
-        /// <param name="from">Начальная дата диапазона для фильтрации событий (включительно).</param>
-        /// <param name="to">Конечная дата диапазона для фильтрации событий (включительно).</param>
-        /// <param name="page">Номер запрашиваемой страницы (начиная с 1).</param>
-        /// <param name="pageSize">Количество элементов на одной странице.</param>
+        /// <param name="searchParamsDto">Параметры запроса для фильтрации и пагинации списка событий.</param>
         /// <returns>Объект пагинации, содержащий список DTO событий и метаданные о страницах.</returns>
         /// <response code="200">Список событий успешно получен.</response>
         [HttpGet]
         [ProducesResponseType<PaginatedResultDto<EventDto>>(StatusCodes.Status200OK)]
-        public ActionResult<PaginatedResultDto<EventDto>> GetAll(
-            [FromQuery] string? title,
-            [FromQuery] DateTime? from, 
-            [FromQuery] DateTime? to,
-            [FromQuery] int? page,
-            [FromQuery] int? pageSize)
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+        public ActionResult<PaginatedResultDto<EventDto>> GetAll([FromQuery] EventSearchParamsDto searchParamsDto)
         {
-            var searchParam = EventSearchParams.CreatePage(title, from, to, page, pageSize);
+            var searchParam = EventSearchParamsConvertor.ToSearchParams(searchParamsDto);
             var pageEvents = _eventService.GetAll(searchParam);
             return PaginatedResultConvertor.ToDto(pageEvents);
         }
@@ -44,7 +37,7 @@ namespace Ru.AnLadybug.EventManagement.Controllers
         /// <response code="404">Событие с указанным идентификатором не найдено.</response>
         [HttpGet("{id}")]
         [ProducesResponseType<EventDto>(StatusCodes.Status200OK)]
-        [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+        [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status404NotFound)]
         public ActionResult<EventDto> Get(Guid id)
         {
             var findEvent = _eventService.Get(id);
