@@ -1,7 +1,7 @@
-﻿using Ru.AnLadybug.EventManagement.Model.Update;
-using Ru.AnLadybug.EventManagement.ModelDto;
+﻿using Ru.AnLadybug.EventManagement.Models.Update;
+using Ru.AnLadybug.EventManagement.ModelsDto.Events;
 
-namespace Ru.AnLadybug.EventManagement.Controllers.Convertors;
+namespace Ru.AnLadybug.EventManagement.Controllers.Convertors.Events;
 
 public static class UpdateEventDtoConvertor
 {
@@ -10,7 +10,7 @@ public static class UpdateEventDtoConvertor
         return new UpdateEvent
         {
             Title = input.Title,
-            Description = input.Description,
+            Description = input.Description?.Trim() ?? string.Empty,
             StartAt = input.StartAt!.Value,
             EndAt = input.EndAt!.Value,
         };

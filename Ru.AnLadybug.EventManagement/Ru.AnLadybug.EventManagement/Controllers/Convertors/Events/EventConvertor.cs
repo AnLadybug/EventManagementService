@@ -1,7 +1,7 @@
-﻿using Ru.AnLadybug.EventManagement.Model;
-using Ru.AnLadybug.EventManagement.ModelDto;
+﻿using Ru.AnLadybug.EventManagement.Models;
+using Ru.AnLadybug.EventManagement.ModelsDto.Events;
 
-namespace Ru.AnLadybug.EventManagement.Controllers.Convertors;
+namespace Ru.AnLadybug.EventManagement.Controllers.Convertors.Events;
 
 public static class EventConvertor
 {

@@ -1,23 +1,53 @@
 ﻿using Ru.AnLadybug.EventManagement.Interfaces;
-using Ru.AnLadybug.EventManagement.Model;
-using Ru.AnLadybug.EventManagement.Model.Create;
-using Ru.AnLadybug.EventManagement.Model.Update;
-
+using Ru.AnLadybug.EventManagement.Models;
+using Ru.AnLadybug.EventManagement.Models.Create;
+using Ru.AnLadybug.EventManagement.Models.Search;
+using Ru.AnLadybug.EventManagement.Models.Update;
+using System.Collections.Concurrent;
 
 namespace Ru.AnLadybug.EventManagement.Services;
 
 public class EventService : IEventService
 {
-    private List<Event> _events = [];
+    private readonly ConcurrentDictionary<Guid, Event> _events = [];
 
-    public IReadOnlyCollection<Event> GetAll()
+    public PaginatedResult<Event> GetAll(EventSearchParams filter)
     {
-        return _events;
+        var valueEvents = _events.Values;
+        List<Event> filtered = [.. Query(valueEvents, filter)
+            .OrderBy(e => e.StartAt)
+            .ThenBy(e => e.Id)];
+  
+        var page = filtered
+                .Skip((filter.Page - 1) * filter.PageSize)
+                .Take(filter.PageSize);
+
+        var result = new PaginatedResult<Event>
+        {
+            TotalCount = filtered.Count,
+            Items = [.. page],
+            PageNumber = filter.Page,
+            PageSize = filter.PageSize
+        };
+        return result;
+    }
+
+    private static IEnumerable<Event> Query(IEnumerable<Event> query, EventSearchParams filter)
+    {
+        if (!string.IsNullOrEmpty(filter.Title))
+            query = query.Where(e => e.Title.Contains(filter.Title, StringComparison.CurrentCultureIgnoreCase));
+        if (filter.From.HasValue)
+            query = query.Where(e => e.StartAt >= filter.From);
+        if (filter.To.HasValue)
+            query = query.Where(e => e.EndAt <= filter.To);
+
+        return query;
     }
 
     public Event? Get(Guid id)
     {
-        return _events.Find(ev => ev.Id == id);
+        _events.TryGetValue(id, out var findEvent);
+        return findEvent;
     }
 
     public Event Create(CreateEvent createEvent)
@@ -27,7 +57,7 @@ public class EventService : IEventService
             createEvent.StartAt,
             createEvent.EndAt,
             createEvent.Description);
-        _events.Add(ev);
+        _events.TryAdd(ev.Id, ev);
         return ev;            
     }
 
@@ -46,8 +76,6 @@ public class EventService : IEventService
 
     public bool Delete(Guid id)
     {
-        var inputCount = _events.Count;
-        _events = [.. _events.Where(ev => ev.Id != id)];
-        return _events.Count < inputCount;
+        return _events.TryRemove(id, out _);
     }
 }

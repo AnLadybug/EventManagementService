@@ -1,28 +1,31 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Ru.AnLadybug.EventManagement.Controllers.Convertors;
+using Ru.AnLadybug.EventManagement.Controllers.Base;
+using Ru.AnLadybug.EventManagement.Controllers.Convertors.Events;
 using Ru.AnLadybug.EventManagement.Interfaces;
-using Ru.AnLadybug.EventManagement.ModelDto;
+using Ru.AnLadybug.EventManagement.ModelsDto.Events;
+using Ru.AnLadybug.EventManagement.ModelsDto.Common;
 
 namespace Ru.AnLadybug.EventManagement.Controllers
 {
     /// <summary>
     /// Контроллер для управления событиями.
     /// </summary>
-    [Route("api/[controller]")]
-    [ApiController]
-    [Produces("application/json")]
-    public class EventsController(IEventService _eventService) : ControllerBase
+    public class EventsController(IEventService _eventService) : ControllerBaseApi
     {
         /// <summary>
-        /// Получить список всех событий.
+        /// Получить постраничный список событий с возможностью фильтрации.
         /// </summary>
-        /// <returns>Коллекция DTO всех существующих событий.</returns>
+        /// <param name="searchParamsDto">Параметры запроса для фильтрации и пагинации списка событий.</param>
+        /// <returns>Объект пагинации, содержащий список DTO событий и метаданные о страницах.</returns>
         /// <response code="200">Список событий успешно получен.</response>
         [HttpGet]
-        [ProducesResponseType(typeof(IReadOnlyCollection<EventDto>), StatusCodes.Status200OK)]
-        public ActionResult<IReadOnlyCollection<EventDto>> GetAll()
+        [ProducesResponseType<PaginatedResultDto<EventDto>>(StatusCodes.Status200OK)]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+        public ActionResult<PaginatedResultDto<EventDto>> GetAll([FromQuery] EventSearchParamsDto searchParamsDto)
         {
-            return _eventService.GetAll().Select(EventConvertor.ToDto).ToList();
+            var searchParam = EventSearchParamsConvertor.ToSearchParams(searchParamsDto);
+            var pageEvents = _eventService.GetAll(searchParam);
+            return PaginatedResultConvertor.ToDto(pageEvents);
         }
 
         /// <summary>
@@ -33,13 +36,13 @@ namespace Ru.AnLadybug.EventManagement.Controllers
         /// <response code="200">Успешное выполнение. Возвращает объект события.</response>
         /// <response code="404">Событие с указанным идентификатором не найдено.</response>
         [HttpGet("{id}")]
-        [ProducesResponseType(typeof(ActionResult<EventDto>), StatusCodes.Status200OK)]
-        [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
+        [ProducesResponseType<EventDto>(StatusCodes.Status200OK)]
+        [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status404NotFound)]
         public ActionResult<EventDto> Get(Guid id)
         {
             var findEvent = _eventService.Get(id);
             if (findEvent == null) 
-                return NotFound($"Событие с идентификатором {id} не найдено");
+                return ResourceNotFound("Событие", id);
 
             return EventConvertor.ToDto(findEvent);
         }
@@ -52,8 +55,8 @@ namespace Ru.AnLadybug.EventManagement.Controllers
         /// <response code="201">Событие успешно создано.</response>
         /// <response code="400">DTO данные для создания события не прошли валидацию.</response>
         [HttpPost]
-        [ProducesResponseType(typeof(EventDto), StatusCodes.Status201Created)]
-        [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType<EventDto>(StatusCodes.Status201Created)]
+        [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
         public ActionResult<EventDto> Create([FromBody] CreateEventDto createEventDto)
         {
             var createEvent = CreateEventDtoConvertor.ToCreateEvent(createEventDto);
@@ -72,15 +75,15 @@ namespace Ru.AnLadybug.EventManagement.Controllers
         /// <response code="404">Событие для обновления не найдено.</response>
         /// <response code="400">DTO данные для обновления события не прошли валидацию.</response>
         [HttpPut("{id}")]
-        [ProducesResponseType(typeof(EventDto), StatusCodes.Status200OK)]
-        [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
-        [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType<EventDto>(StatusCodes.Status200OK)]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+        [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
         public ActionResult<EventDto> Update(Guid id, [FromBody] UpdateEventDto updateEventDto)
         {
             var updateEvent = UpdateEventDtoConvertor.ToUpdateEvent(updateEventDto);
             var renewEvent = _eventService.Update(id, updateEvent);
             if (renewEvent == null) 
-                return NotFound($"Событие с идентификатором {id} не найдено");
+                return ResourceNotFound("Событие", id);
 
             return EventConvertor.ToDto(renewEvent);
         }
@@ -94,11 +97,11 @@ namespace Ru.AnLadybug.EventManagement.Controllers
         /// <response code="404">Событие для удаления не найдено.</response>
         [HttpDelete("{id}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
-        [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
         public IActionResult Delete(Guid id)
         {
             var result = _eventService.Delete(id);
-            return result ? NoContent() : NotFound($"Событие с идентификатором {id} не найдено");
+            return result ? NoContent() : ResourceNotFound("Событие", id); 
         }
     }
 }

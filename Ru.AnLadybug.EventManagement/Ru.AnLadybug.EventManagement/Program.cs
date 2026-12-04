@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Mvc.Formatters;
+using Ru.AnLadybug.EventManagement.Extensions;
 using Ru.AnLadybug.EventManagement.Interfaces;
 using Ru.AnLadybug.EventManagement.Services;
 using System.Reflection;
@@ -5,7 +7,11 @@ using System.Reflection;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllers();
+builder.Services.AddControllers(options =>
+{
+    options.OutputFormatters.RemoveType<StringOutputFormatter>();
+});
+builder.Services.AddProblemDetails();
 builder.Services.AddSingleton<IEventService, EventService>();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -16,15 +22,15 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 var app = builder.Build();
-
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+app.UseGlobalExceptionHandling();
 
-app.UseHttpsRedirection();
+//app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
 
