@@ -10,14 +10,18 @@ public class CreateEventDto : IValidatableObject
     /// <summary>
     /// Название нового события.
     /// </summary>
-    /// <example>Стратегическая сессия</example>
+    /// <example>Стратегическая сессия 2026</example>
+    [MinLength(3, ErrorMessage = "Название события должно содержать минимум {1} символа.")]
+    [MaxLength(200, ErrorMessage = "Название события не должно превышать {1} символов.")]
     [Required(ErrorMessage = "Название события обязательно для заполнения")]
+    [RegularExpression(@"[\s\S]*\p{L}[\s\S]*", ErrorMessage = "Название события должно содержать хотя бы одну букву.")]
     public string Title { get; set; }
 
     /// <summary>
     /// Детальное описание сути и целей события (необязательное).
     /// </summary>
     /// <example>Планирование целей и ключевых результатов на текущий квартал.</example>
+    [MaxLength(2000, ErrorMessage = "Описание события не должно превышать {1} символов.")]
     public string? Description { get; set; }
 
     /// <summary>

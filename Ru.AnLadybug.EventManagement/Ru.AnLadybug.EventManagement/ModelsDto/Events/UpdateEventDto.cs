@@ -11,13 +11,17 @@ public class UpdateEventDto : IValidatableObject
     /// Новое название события.
     /// </summary>
     /// <example>Обновленная стратегическая сессия</example>
+    [MinLength(3, ErrorMessage = "Название события должно содержать минимум {1} символа.")]
+    [MaxLength(200, ErrorMessage = "Название события не должно превышать {1} символов.")]
     [Required(ErrorMessage = "Название события обязательно для заполнения")]
+    [RegularExpression(@"[\s\S]*\p{L}[\s\S]*", ErrorMessage = "Название события должно содержать хотя бы одну букву.")]
     public string Title { get; set; }
 
     /// <summary>
     /// Новое описание события (необязательное).
     /// </summary>
     /// <example>Корректировка планов на основе итогов полугодия.</example>
+    [MaxLength(2000, ErrorMessage = "Описание события не должно превышать {1} символов.")]
     public string? Description { get; set; }
 
     /// <summary>

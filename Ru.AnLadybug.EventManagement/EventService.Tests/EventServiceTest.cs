@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Mvc.RazorPages;
-using Ru.AnLadybug.EventManagement.Models;
+﻿using Ru.AnLadybug.EventManagement.Models;
 using Ru.AnLadybug.EventManagement.Models.Create;
 using Ru.AnLadybug.EventManagement.Models.Search;
 using Ru.AnLadybug.EventManagement.Models.Update;
@@ -41,8 +39,7 @@ namespace Ru.AnLadybug.EventManagement.Tests
             Assert.Equal(createEvent.Description, created.Description);
             Assert.Equal(createEvent.StartAt, created.StartAt);
             Assert.Equal(createEvent.EndAt, created.EndAt);
-
-            Assert.Same(created, fetched);
+            Assert.Equivalent(created, fetched);
         }
 
         [Fact]
@@ -145,7 +142,7 @@ namespace Ru.AnLadybug.EventManagement.Tests
 
             // Assert
             Assert.Equal(2, result.TotalCount);
-            Assert.All(result.Items, e => Assert.Contains("c#", e.Title, StringComparison.OrdinalIgnoreCase));
+            Assert.All(result.Items, e => Assert.Contains("c# ", e.Title, StringComparison.OrdinalIgnoreCase));
         }
 
         [Fact]
@@ -154,18 +151,21 @@ namespace Ru.AnLadybug.EventManagement.Tests
             // Arrange
             var rangeStart = new DateTime(2026, 12, 1);
             var rangeEnd = new DateTime(2026, 12, 20);
-            CreateSampleEvent("Раннее", rangeStart.AddMonths(-2), rangeStart.AddMonths(-1));
-            var expected = CreateSampleEvent("Подходящее", rangeStart.AddDays(2), rangeEnd.AddDays(-2));
+
+            CreateSampleEvent("Ранее", rangeStart.AddMonths(-2), rangeStart.AddMonths(-1));
+            var expectedInside = CreateSampleEvent("Подходящее (внутри)", rangeStart.AddDays(2), rangeEnd.AddDays(-2));
+            var expectedBoundaries = CreateSampleEvent("Подходящее (на границах)", rangeStart, rangeEnd);
             CreateSampleEvent("Позднее", rangeEnd.AddDays(5), rangeEnd.AddDays(10));
+           
             var filter = EventSearchParams.CreatePage(null, rangeStart, rangeEnd, null, null);
 
             // Act
             var result = _service.GetAll(filter);
 
             // Assert
-            Assert.Equal(1, result.TotalCount);
-            Assert.Single(result.Items);
-            Assert.Equal(expected.Id, result.Items.First().Id);
+            Assert.Equal(2, result.TotalCount);
+            Assert.Contains(expectedInside.Id, result.Items.Select(e => e.Id));
+            Assert.Contains(expectedBoundaries.Id, result.Items.Select(e => e.Id));
         }
 
         [Fact]

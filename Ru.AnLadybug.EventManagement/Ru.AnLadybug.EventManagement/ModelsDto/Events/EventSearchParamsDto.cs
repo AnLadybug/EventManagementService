@@ -11,22 +11,30 @@ public class EventSearchParamsDto : IValidatableObject
 {
     /// <summary>
     /// Название события (поиск по частичному совпадению).
+    /// Не может состоять только из пробелов, цифр и спецсимволов
     /// </summary>
+    /// <example>2026</example>
+    [RegularExpression(
+        @"[\s\S]*[^\s\p{C}][\s\S]*", 
+        ErrorMessage = "Название события не может состоять только из пробелов и управляющих символов.")]
     public string? Title { get; set; }
 
     /// <summary>
     /// Начальная дата диапазона (включительно).
     /// </summary>
+    /// <example>2026-08-15T10:00:00Z</example>
     public DateTime? From { get; set; }
 
     /// <summary>
     /// Конечная дата диапазона (включительно).
     /// </summary>
+    /// <example>2026-08-15T11:00:00Z</example>
     public DateTime? To { get; set; }
 
     /// <summary>
     /// Номер страницы (начиная с 1).
     /// </summary>
+    /// <example>1</example>
     [DefaultValue(EventSearchParams.DefaultPage)]
     [Range(
         EventSearchParams.MinPage, 
@@ -37,6 +45,7 @@ public class EventSearchParamsDto : IValidatableObject
     /// <summary>
     /// Количество элементов на странице (от 1 до 100).
     /// </summary>
+    /// <example>10</example>
     [DefaultValue(EventSearchParams.DefaultPageSize)]
     [Range(
         EventSearchParams.MinPageSize, 
