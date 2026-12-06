@@ -10,7 +10,7 @@ namespace Ru.AnLadybug.EventManagement.Controllers
     /// <summary>
     /// Контроллер для управления событиями.
     /// </summary>
-    public class EventsController(IEventService _eventService) : ControllerBaseApi
+    public class EventsController(IEventService eventService) : ControllerBaseApi
     {
         /// <summary>
         /// Получить постраничный список событий с возможностью фильтрации.
@@ -24,7 +24,7 @@ namespace Ru.AnLadybug.EventManagement.Controllers
         public ActionResult<PaginatedResultDto<EventDto>> GetAll([FromQuery] EventSearchParamsDto searchParamsDto)
         {
             var searchParam = EventSearchParamsConvertor.ToSearchParams(searchParamsDto);
-            var pageEvents = _eventService.GetAll(searchParam);
+            var pageEvents = eventService.GetAll(searchParam);
             return PaginatedResultConvertor.ToDto(pageEvents);
         }
 
@@ -40,7 +40,7 @@ namespace Ru.AnLadybug.EventManagement.Controllers
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
         public ActionResult<EventDto> Get(Guid id)
         {
-            var findEvent = _eventService.Get(id);
+            var findEvent = eventService.Get(id);
             if (findEvent == null) 
                 return ResourceNotFound("Событие", id);
 
@@ -60,7 +60,7 @@ namespace Ru.AnLadybug.EventManagement.Controllers
         public ActionResult<EventDto> Create([FromBody] CreateEventDto createEventDto)
         {
             var createEvent = CreateEventDtoConvertor.ToCreateEvent(createEventDto);
-            var newEvent = _eventService.Create(createEvent);
+            var newEvent = eventService.Create(createEvent);
             var eventDto = EventConvertor.ToDto(newEvent);
             return CreatedAtAction(nameof(Get), new { id = newEvent.Id }, eventDto);
         }
@@ -81,7 +81,7 @@ namespace Ru.AnLadybug.EventManagement.Controllers
         public ActionResult<EventDto> Update(Guid id, [FromBody] UpdateEventDto updateEventDto)
         {
             var updateEvent = UpdateEventDtoConvertor.ToUpdateEvent(updateEventDto);
-            var renewEvent = _eventService.Update(id, updateEvent);
+            var renewEvent = eventService.Update(id, updateEvent);
             if (renewEvent == null) 
                 return ResourceNotFound("Событие", id);
 
@@ -100,7 +100,7 @@ namespace Ru.AnLadybug.EventManagement.Controllers
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
         public IActionResult Delete(Guid id)
         {
-            var result = _eventService.Delete(id);
+            var result = eventService.Delete(id);
             return result ? NoContent() : ResourceNotFound("Событие", id); 
         }
     }
