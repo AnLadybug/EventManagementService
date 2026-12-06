@@ -1,4 +1,4 @@
-﻿using Ru.AnLadybug.EventManagement.Models.Update;
+﻿using Ru.AnLadybug.EventManagement.Models.Events.Update;
 using Ru.AnLadybug.EventManagement.ModelsDto.Events;
 
 namespace Ru.AnLadybug.EventManagement.Controllers.Convertors.Events;

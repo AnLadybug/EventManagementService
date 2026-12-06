@@ -1,4 +1,4 @@
-﻿using Ru.AnLadybug.EventManagement.Models.Search;
+﻿using Ru.AnLadybug.EventManagement.Models.Events.Search;
 using Ru.AnLadybug.EventManagement.ModelsDto.Events;
 
 namespace Ru.AnLadybug.EventManagement.Controllers.Convertors.Events;

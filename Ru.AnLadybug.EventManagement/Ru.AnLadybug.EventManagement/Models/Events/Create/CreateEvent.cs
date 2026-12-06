@@ -1,4 +1,4 @@
-﻿namespace Ru.AnLadybug.EventManagement.Models.Create;
+﻿namespace Ru.AnLadybug.EventManagement.Models.Events.Create;
 
 public record CreateEvent
 {

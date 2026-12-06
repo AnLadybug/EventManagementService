@@ -1,4 +1,5 @@
-﻿using Ru.AnLadybug.EventManagement.Models;
+﻿using Ru.AnLadybug.EventManagement.Models.Common;
+using Ru.AnLadybug.EventManagement.Models.Events;
 using Ru.AnLadybug.EventManagement.ModelsDto.Common;
 using Ru.AnLadybug.EventManagement.ModelsDto.Events;
 

@@ -1,6 +1,6 @@
-﻿using Ru.AnLadybug.EventManagement.Models;
-using Ru.AnLadybug.EventManagement.Models.Create;
-using Ru.AnLadybug.EventManagement.Models.Search;
+﻿using Ru.AnLadybug.EventManagement.Models.Create;
+using Ru.AnLadybug.EventManagement.Models.Events;
+using Ru.AnLadybug.EventManagement.Models.Events.Search;
 using Ru.AnLadybug.EventManagement.Models.Update;
 using Ru.AnLadybug.EventManagement.Services;
 

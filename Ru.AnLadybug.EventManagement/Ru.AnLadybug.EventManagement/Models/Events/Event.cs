@@ -1,4 +1,4 @@
-﻿namespace Ru.AnLadybug.EventManagement.Models;
+﻿namespace Ru.AnLadybug.EventManagement.Models.Events;
 
 public class Event
 {

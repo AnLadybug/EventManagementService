@@ -1,4 +1,4 @@
-﻿namespace Ru.AnLadybug.EventManagement.Models.Update;
+﻿namespace Ru.AnLadybug.EventManagement.Models.Events.Update;
 
 public record UpdateEvent
 {

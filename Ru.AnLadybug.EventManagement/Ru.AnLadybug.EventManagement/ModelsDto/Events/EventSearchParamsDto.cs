@@ -1,4 +1,4 @@
-﻿using Ru.AnLadybug.EventManagement.Models.Search;
+﻿using Ru.AnLadybug.EventManagement.Models.Events.Search;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 

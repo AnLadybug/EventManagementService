@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Ru.AnLadybug.EventManagement.Models.Search;
+namespace Ru.AnLadybug.EventManagement.Models.Events.Search;
 
 public class EventSearchParams
 {
