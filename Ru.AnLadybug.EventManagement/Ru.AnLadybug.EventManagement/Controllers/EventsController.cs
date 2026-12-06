@@ -20,7 +20,7 @@ namespace Ru.AnLadybug.EventManagement.Controllers
         /// <response code="200">Список событий успешно получен.</response>
         [HttpGet]
         [ProducesResponseType<PaginatedResultDto<EventDto>>(StatusCodes.Status200OK)]
-        [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+        [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
         public ActionResult<PaginatedResultDto<EventDto>> GetAll([FromQuery] EventSearchParamsDto searchParamsDto)
         {
             var searchParam = EventSearchParamsConvertor.ToSearchParams(searchParamsDto);
@@ -37,7 +37,7 @@ namespace Ru.AnLadybug.EventManagement.Controllers
         /// <response code="404">Событие с указанным идентификатором не найдено.</response>
         [HttpGet("{id}")]
         [ProducesResponseType<EventDto>(StatusCodes.Status200OK)]
-        [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status404NotFound)]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
         public ActionResult<EventDto> Get(Guid id)
         {
             var findEvent = _eventService.Get(id);
